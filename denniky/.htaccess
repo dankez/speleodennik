@@ -1,5 +1,10 @@
 Options -Indexes
 DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{THE_REQUEST} \s/_sub/dennik/([^\s?]*) [NC]
+    RewriteRule ^ https://%{HTTP_HOST}/%1 [R=301,L,NE]
+</IfModule>
 <FilesMatch "^(config|common|seed|validation)\.php$">
     Require all denied
 </FilesMatch>

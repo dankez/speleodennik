@@ -11,6 +11,8 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
 $config = require __DIR__.'/config.php';
 function esc(string $s): string {return htmlspecialchars($s, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8');}
 function is_https(): bool {return (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS'])!=='off') || (string)($_SERVER['SERVER_PORT']??'')==='443';}
+if(is_https())header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+function asset_url(string $rel): string {$v=@filemtime(__DIR__.'/'.$rel);return $rel.($v!==false?'?v='.$v:'');}
 function config_ready(): bool {global $config; return $config['db_name']!=='' && $config['db_user']!=='';}
 function db(): PDO {
     global $config;

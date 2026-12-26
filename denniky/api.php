@@ -10,10 +10,8 @@ if($method!=='GET'&&!csrf_ok($_SERVER['HTTP_X_CSRF_TOKEN']??null))err('Nepovolen
 session_write_close();
 function row_record(array $r): array {return array_merge(jdec($r['data']),['id'=>$r['id'],'year'=>(int)$r['year'],'number'=>(int)$r['number'],'updated'=>$r['updated']]);}
 function save_attachment(string $key,string $id,array $file): void {
- $s=db()->prepare('INSERT INTO st_attachments(attachment_key,diary_id,mime,contents) VALUES (?,?,?,?)');
- $s->bindValue(1,$key);$s->bindValue(2,$id);$s->bindValue(3,$file['mime']);
- $fp=fopen($file['tmp'],'rb');if(!$fp)throw new RuntimeException('upload');
- try{$s->bindParam(4,$fp,PDO::PARAM_LOB);$s->execute();}finally{fclose($fp);}
+ $data=file_get_contents($file['tmp']);if($data===false)throw new RuntimeException('upload');
+ q('INSERT INTO st_attachments(attachment_key,diary_id,mime,contents) VALUES (?,?,?,?)',[$key,$id,$file['mime'],$data]);
 }
 function attachment_keys(array $v): array {
  $keys=array_column($v['photos']??[],'key');
@@ -94,4 +92,4 @@ try{
 }catch(InvalidArgumentException|JsonException $e){err($e instanceof JsonException?'Neplatný formát údajov.':$e->getMessage(),400);}
  catch(OutOfBoundsException $e){err($e->getMessage(),404);}
  catch(DomainException $e){err($e->getMessage(),409);}
- catch(Throwable $e){error_log('Speleo API: '.$e->getMessage());if($e instanceof PDOException&&$e->getCode()==='23000')err('Číslo denníka už existuje alebo nastal konflikt údajov.',409);err('Operácia sa nepodarila. Skontrolujte pripojenie a skúste znova.',503);}
+ catch(Throwable $e){error_log('Speleo API: '.get_class($e).' '.$e->getCode().' '.$e->getMessage());if($e instanceof PDOException&&$e->getCode()==='23000')err('Číslo denníka už existuje alebo nastal konflikt údajov.',409);err('Operácia sa nepodarila. Skontrolujte pripojenie a skúste znova.',503);}

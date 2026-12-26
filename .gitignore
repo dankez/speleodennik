@@ -1,0 +1,15 @@
+# Deployment build (contains filled config.php and club seed)
+dist/
+
+# Private club archives
+*.zip
+
+# Live config and club member/location seed (contains secrets / PII)
+denniky/config.php
+denniky/seed.php
+
+# Dependencies & local env
+node_modules/
+.env
+.env.*
+.DS_Store

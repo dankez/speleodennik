@@ -1,0 +1,95 @@
+ELEKTRONICKÝ TECHNICKÝ DENNÍK
+Speleoklub Trnava — prenosná verzia pre Webglobe
+Export z verzie 7 (25. 12. 2026)
+
+1. ČO JE V BALÍKU
+   denniky/          – hotová aplikácia na nahratie na webhosting
+   zdrojove-subory/  – upraviteľný pôvodný frontend a skript na jeho zostavenie
+                      (tento priečinok nenahrávajte na webhosting)
+   NAVOD.txt         – tento návod
+
+   Rozhranie vychádza z aktuálnej verzie aplikácie, vrátane číslovania denníkov
+   a editácie roka, merania vyhĺbeného objemu v m³, Word/CSV exportu, tlače/PDF,
+   fotografií, podpisov, registra a ročných štatistík.
+   PHP nahrádza pôvodné cloudové API; údaje sú spoločné pre všetkých členov.
+
+2. POŽIADAVKY NA HOSTING
+   - PHP 8.2 alebo novšie (odporúčané 8.3+).
+   - Rozšírenia PHP: PDO MySQL, mbstring, fileinfo, session.
+   - MySQL 8 alebo kompatibilná MariaDB (InnoDB, práva vytvárať tabuľky).
+   - HTTPS (platný SSL certifikát), funkčné PHP sessions.
+   - Pre 40 MB fotiek a 2 podpisy odporúčané post_max_size aspoň 55M,
+     upload_max_filesize aspoň 10M, max_file_uploads aspoň 22;
+     databázový max_allowed_packet aspoň 16 MB.
+   - Súbor .user.ini navrhuje potrebné limity, hosting ich môže obmedzovať.
+   - .htaccess predpokladá Apache alebo kompatibilné správanie servera.
+     Ak ho hosting nepodporuje, správca musí ekvivalentne zakázať priamy
+     prístup ku config.php, common.php, seed.php a validation.php a
+     zakázať výpis obsahu adresára.
+
+3. PRVÁ INŠTALÁCIA
+   a) V správe hostingu vytvorte samostatnú databázu MySQL/MariaDB a
+      používateľa s oprávneniami k nej. Zapíšte si adresu databázového
+      servera, názov databázy, prihlasovacie meno a heslo.
+      (Presné menu sa môže líšiť podľa hostingového balíka.)
+   b) Otvorte denniky/config.php v textovom editore. Doplňte db_host,
+      db_port, db_name, db_user, db_password. Do setup_key zadajte vlastný
+      náhodný, ťažko uhádnuteľný inštalačný kľúč s aspoň 24 znakmi.
+      Zachovajte syntax PHP. Ak použijete apostrof alebo spätnú lomku,
+      uniknite ich podľa syntaxe PHP (\' alebo \\).
+      Konfiguráciu s reálnymi heslami nikomu neposielajte.
+   c) Cez FTP/SFTP alebo správcu súborov hostingu nahrajte CELÝ priečinok
+      denniky/ do verejného koreňového adresára webu speleott.sk. Zahrňte aj
+      skryté súbory .htaccess a .user.ini. Neprepisujte súbory WordPressu.
+   d) Otvorte https://www.speleott.sk/denniky/ (alebo skutočnú HTTPS adresu).
+      Stránka zobrazí prvotnú inštaláciu. Zadajte svoj inštalačný kľúč
+      a NOVÉ spoločné klubové heslo (min. 12 znakov, max. 72 bajtov).
+      Následne sa vytvoria tabuľky a budete prihlásený.
+   e) Po úspechu môžete vymazať hodnotu setup_key z config.php.
+      Heslo klubu sa uchováva v databáze ako hash; v ZIP nie je staré heslo
+      ani databázové prihlasovacie údaje.
+   f) Skúste vytvoriť jeden skúšobný denník, upraviť ho, exportovať do Wordu
+      a CSV, pridať fotku a podpis, skontrolovať štatistiky a prihlásiť sa
+      v druhom prehliadači. Skúšobný denník po teste vymažte.
+      Číslo vymazaného denníka ostáva rezervované.
+
+4. WORDPRESS
+   Aplikácia je samostatný PHP nástroj, nie WordPress plugin.
+   V menu alebo na členskej stránke WordPressu vytvorte odkaz
+   „Technické denníky“ na https://www.speleott.sk/denniky/.
+   Neodporúča sa vkladať aplikáciu do iframe; ten je blokovaný kvôli ochrane.
+
+5. MIGROVANÉ ÚDAJE
+   K exportu boli v aktuálnom cloude 23 osôb a 10 lokalít. Prenášame
+   evidovaný register tak, ako bol uložený. Aktívnych denníkov bolo 0,
+   uložených bolo 5 značiek po vymazaných denníkoch (ich čísla zostávajú
+   rezervované). Nie sú tu aktívne fotografie ani podpisy na prenos.
+   Nová databáza sa po inštalácii nesynchronizuje s pôvodnou verziou.
+   Pred spustením ostrej prevádzky odporúčame prestať zapisovať do starej
+   aplikácie, aby nevznikli záznamy v dvoch samostatných databázach.
+   ZIP je súkromný klubový balík (obsahuje register); nezverejňujte ho.
+
+6. ZÁLOHOVANIE
+   Databáza obsahuje denníky, registre, fotografie, podpisy a hash hesla.
+   Zálohujte celú túto samostatnú databázu vrátane BLOB stĺpcov. Pravidelne
+   overte možnosť obnovy. Konfiguračný súbor uchovávajte bezpečne mimo verejnej
+   distribúcie. CSV alebo Word export nie je úplná databázová záloha.
+
+7. ÚDRŽBA (PRE PROGRAMÁTORA)
+   PHP kód je v denniky/. Frontendové TSX/TS zdroje sú v zdrojove-subory/.
+   Na zostavenie frontendu treba Node.js a npm; v zdrojove-subory spustite
+   npm install a npm run build. Výsledok nahradí denniky/assets/app.js.
+   PHP nevyžaduje Composer ani Node.js na webhostingu.
+   Zdrojové rozhranie je prenesené z existujúcej aplikácie; adresy API,
+   multipart upload a odhlasovanie sú prispôsobené PHP.
+
+8. OVERENIE PRED OSTRÝM SPUSTENÍM
+   Zostavenie frontendu je úspešné. PHP 8.3 prešlo syntaktickou kontrolou;
+   overila sa validácia denníka, výpočet nočnej akcie, hodiny účastníkov,
+   objem v m³ a odmietnutie neplatných údajov. Registrové a migračné údaje
+   sa načítali úspešne. Rozhranie sa načítalo v automatizovanom teste s
+   testovacími dátami; overil sa formulár, rok, objem, register, API/CSRF
+   a prechod do štatistík.
+   Dostupnosť konkrétnej služby Webglobe, živá databáza MySQL, upload
+   príloh a celá inštalácia sa musia overiť na reálnom hostingu.
+   Pôvodná cloudová aplikácia nebola zmenená ani vypnutá.
